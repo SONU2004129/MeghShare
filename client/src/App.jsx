@@ -1,0 +1,42 @@
+import React from 'react';
+import { Routes, Route } from 'react-router-dom';
+import { Toaster } from 'react-hot-toast';
+import Layout from './components/layout/Layout';
+import HomePage from './pages/HomePage';
+import PreviewPage from './pages/PreviewPage';
+import { useTheme } from './hooks/useTheme';
+
+export default function App() {
+  // Initialize theme (adds/removes 'dark' class on <html>)
+  useTheme();
+
+  return (
+    <>
+      <Toaster
+        position="bottom-right"
+        toastOptions={{
+          duration: 3000,
+          style: {
+            background: 'var(--toast-bg, #fff)',
+            color: 'var(--toast-color, #1e293b)',
+            borderRadius: '0.75rem',
+            fontSize: '0.875rem',
+            boxShadow: '0 10px 25px -5px rgba(0,0,0,0.1), 0 8px 10px -6px rgba(0,0,0,0.1)',
+          },
+          success: {
+            iconTheme: { primary: '#10b981', secondary: '#fff' },
+          },
+          error: {
+            iconTheme: { primary: '#ef4444', secondary: '#fff' },
+          },
+        }}
+      />
+      <Layout>
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/preview/:id" element={<PreviewPage />} />
+        </Routes>
+      </Layout>
+    </>
+  );
+}
