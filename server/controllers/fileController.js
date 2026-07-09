@@ -106,8 +106,8 @@ export async function getFileById(req, res, next) {
 /**
  * GET /api/files/:id/download
  *
- * Atomically increment the download counter and redirect the client to the
- * Vercel Blob storage URL so the browser initiates the download.
+ * Atomically increment the download counter and stream the file content
+ * from Vercel Blob through the server (private blob store requires proxy).
  */
 export async function downloadFile(req, res, next) {
   try {
@@ -120,7 +120,75 @@ export async function downloadFile(req, res, next) {
       });
     }
 
-    return res.redirect(file.storageURL);
+    // Fetch from Vercel Blob using the token for authentication
+    const blobRes = await fetch(file.storageURL, {
+      headers: {
+        Authorization: `Bearer ${process.env.BLOB_READ_WRITE_TOKEN}`,
+      },
+    });
+
+    if (!blobRes.ok) {
+      return res.status(502).json({ success: false, error: 'Failed to fetch file from storage.' });
+    }
+
+    // Set download headers
+    res.setHeader('Content-Type', file.mimeType || 'application/octet-stream');
+    res.setHeader('Content-Disposition', `attachment; filename="${file.originalFilename}"`);
+    if (file.size) res.setHeader('Content-Length', file.size);
+
+    // Stream the blob response to the client
+    const reader = blobRes.body.getReader();
+    const pump = async () => {
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) { res.end(); return; }
+        res.write(Buffer.from(value));
+      }
+    };
+    await pump();
+  } catch (err) {
+    next(err);
+  }
+}
+
+/**
+ * GET /api/files/:id/serve
+ *
+ * Serve the raw file content inline (for embedding images, PDFs in the frontend).
+ * Private blob store means we must proxy through the server.
+ */
+export async function serveFile(req, res, next) {
+  try {
+    const file = await File.findById(req.params.id).lean();
+
+    if (!file) {
+      return res.status(404).json({ success: false, error: 'File not found.' });
+    }
+
+    const blobRes = await fetch(file.storageURL, {
+      headers: {
+        Authorization: `Bearer ${process.env.BLOB_READ_WRITE_TOKEN}`,
+      },
+    });
+
+    if (!blobRes.ok) {
+      return res.status(502).json({ success: false, error: 'Failed to fetch file from storage.' });
+    }
+
+    res.setHeader('Content-Type', file.mimeType || 'application/octet-stream');
+    res.setHeader('Content-Disposition', `inline; filename="${file.originalFilename}"`);
+    res.setHeader('Cache-Control', 'public, max-age=3600');
+    if (file.size) res.setHeader('Content-Length', file.size);
+
+    const reader = blobRes.body.getReader();
+    const pump = async () => {
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) { res.end(); return; }
+        res.write(Buffer.from(value));
+      }
+    };
+    await pump();
   } catch (err) {
     next(err);
   }
@@ -132,8 +200,8 @@ export async function downloadFile(req, res, next) {
  * Return preview-ready data for the frontend:
  * - For text/code files: fetch the raw content from Vercel Blob and return it
  *   as a string so the frontend can render it with syntax highlighting.
- * - For images / PDFs: return the storageURL so the frontend can embed it
- *   directly in an <img> or <iframe>.
+ * - For images / PDFs: return a server-proxied URL (/api/files/:id/serve)
+ *   since the private blob store URLs are not directly accessible.
  */
 export async function getPreviewData(req, res, next) {
   try {
@@ -146,29 +214,35 @@ export async function getPreviewData(req, res, next) {
       });
     }
 
+    // Use server-proxied URL instead of direct blob URL
+    const serveUrl = `/api/files/${file._id}/serve`;
+
     const response = {
       success: true,
       file,
       preview: {
         type: null,
         content: null,
-        url: file.storageURL,
+        url: serveUrl,
       },
     };
 
     if (TEXT_EXTENSIONS.has(file.extension)) {
-      // Fetch raw text content from Vercel Blob
+      // Fetch raw text content from Vercel Blob with auth
       try {
-        const textRes = await fetch(file.storageURL);
+        const textRes = await fetch(file.storageURL, {
+          headers: {
+            Authorization: `Bearer ${process.env.BLOB_READ_WRITE_TOKEN}`,
+          },
+        });
         if (textRes.ok) {
           response.preview.type = 'text';
           response.preview.content = await textRes.text();
         } else {
           response.preview.type = 'text';
-          response.preview.content = null; // Frontend should fall back to URL
+          response.preview.content = null;
         }
       } catch {
-        // If fetch fails, let the frontend fall back to the URL
         response.preview.type = 'text';
         response.preview.content = null;
       }
