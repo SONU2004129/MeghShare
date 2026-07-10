@@ -12,4 +12,7 @@ export default defineConfig({
       },
     },
   },
+  build: {
+    chunkSizeWarningLimit: 1500, // Suppress the chunk size warning
+  },
 });
