@@ -3,7 +3,6 @@ import {
   getFiles,
   getFileById,
   downloadFile,
-  serveFile,
   getPreviewData,
   getStats,
 } from '../controllers/fileController.js';
@@ -34,12 +33,6 @@ router.get('/files/:id', getFileById);
  * Increment download counter and redirect to Vercel Blob URL.
  */
 router.get('/files/:id/download', downloadFile);
-
-/**
- * GET /api/files/:id/serve
- * Serve raw file content inline (proxy from private Vercel Blob).
- */
-router.get('/files/:id/serve', serveFile);
 
 /**
  * GET /api/files/:id/preview

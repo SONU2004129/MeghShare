@@ -48,7 +48,7 @@ export async function uploadFile(req, res, next) {
       // ── 3. Upload to Vercel Blob ─────────────────────────────────────
       const storedName = generateStoredFilename(file.originalname);
       const blob = await put(storedName, buffer, {
-        access: 'private',
+        access: 'public',
         token: process.env.BLOB_READ_WRITE_TOKEN,
       });
       storageURL = blob.url;
