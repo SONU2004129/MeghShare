@@ -31,7 +31,6 @@ async function connectDB() {
   if (!cached.promise) {
     const opts = {
       maxPoolSize: 10,
-      bufferCommands: false, // Fail fast instead of buffering when disconnected
     };
 
     cached.promise = mongoose.connect(MONGODB_URI, opts).then((mongooseInstance) => {
