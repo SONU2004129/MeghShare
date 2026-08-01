@@ -4,7 +4,7 @@
 
 A modern, responsive full-stack file sharing web application where anyone can upload, browse, preview, and download files without creating an account.
 
-![MeghShare](https://img.shields.io/badge/MeghShare-v1.0.0-6366f1?style=for-the-badge)
+[![Live Demo](https://img.shields.io/badge/🚀-Live%20Demo-blue?style=for-the-badge)](https://megh-share.vercel.app/)
 
 ---
 
