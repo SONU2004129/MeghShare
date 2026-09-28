@@ -16,6 +16,7 @@ export const ALLOWED_TYPES = {
 
   // Programming
   java: { mimeTypes: ['text/x-java-source', 'text/x-java', 'text/plain', 'application/octet-stream'], category: 'Programming' },
+  kt:   { mimeTypes: ['text/x-kotlin', 'text/plain', 'application/octet-stream'], category: 'Programming' },
   py:   { mimeTypes: ['text/x-python', 'text/x-script.python', 'text/plain', 'application/octet-stream'], category: 'Programming' },
   c:    { mimeTypes: ['text/x-c', 'text/plain', 'application/octet-stream'], category: 'Programming' },
   cpp:  { mimeTypes: ['text/x-c++src', 'text/x-c', 'text/plain', 'application/octet-stream'], category: 'Programming' },
@@ -23,6 +24,7 @@ export const ALLOWED_TYPES = {
   html: { mimeTypes: ['text/html', 'text/plain', 'application/octet-stream'], category: 'Programming' },
   css:  { mimeTypes: ['text/css', 'text/plain', 'application/octet-stream'], category: 'Programming' },
   json: { mimeTypes: ['application/json', 'text/plain', 'application/octet-stream'], category: 'Programming' },
+  apk:  { mimeTypes: ['application/vnd.android.package-archive', 'application/octet-stream'], category: 'Programming' },
 
   // Images
   png:  { mimeTypes: ['image/png'], category: 'Images' },
@@ -34,7 +36,7 @@ export const ALLOWED_TYPES = {
 
 // ── Blocked Extensions ──────────────────────────────────────────────────────────
 
-export const BLOCKED_EXTENSIONS = ['exe', 'bat', 'cmd', 'dll', 'msi', 'apk', 'sh'];
+export const BLOCKED_EXTENSIONS = ['exe', 'bat', 'cmd', 'dll', 'msi', 'sh'];
 
 // ── Max File Size (25 MB) ───────────────────────────────────────────────────────
 

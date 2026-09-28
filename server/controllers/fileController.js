@@ -2,7 +2,7 @@ import File from '../models/File.js';
 
 // ── Text/code categories whose content can be fetched for preview ────────────
 const TEXT_EXTENSIONS = new Set([
-  'txt', 'md', 'java', 'py', 'c', 'cpp', 'js', 'html', 'css', 'json',
+  'txt', 'md', 'java', 'py', 'c', 'cpp', 'js', 'html', 'css', 'json', 'kt'
 ]);
 
 /**
@@ -162,7 +162,10 @@ export async function getPreviewData(req, res, next) {
         const textRes = await fetch(file.storageURL);
         if (textRes.ok) {
           response.preview.type = 'text';
-          response.preview.content = await textRes.text();
+          // Decode using UTF-8 explicitly to preserve emojis correctly
+          const arrayBuf = await textRes.arrayBuffer();
+          const decoder = new TextDecoder('utf-8');
+          response.preview.content = decoder.decode(arrayBuf);
         } else {
           response.preview.type = 'text';
           response.preview.content = null; // Frontend should fall back to URL
