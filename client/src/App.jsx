@@ -1,6 +1,7 @@
 import React from 'react';
 import { Routes, Route } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
+import { Analytics } from '@vercel/analytics/react';
 import Layout from './components/layout/Layout';
 import HomePage from './pages/HomePage';
 import PreviewPage from './pages/PreviewPage';
@@ -37,6 +38,7 @@ export default function App() {
           <Route path="/preview/:id" element={<PreviewPage />} />
         </Routes>
       </Layout>
+      <Analytics />
     </>
   );
 }
