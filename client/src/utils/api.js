@@ -16,6 +16,8 @@ export const getFiles = (params) => api.get('/files', { params });
 export const getFileById = (id) => api.get(`/files/${id}`);
 export const getPreviewData = (id) => api.get(`/files/${id}/preview`);
 export const getStats = () => api.get('/stats');
+export const getVisits = () => api.get('/visits');
+export const recordVisit = (token) => api.post('/visits', { token });
 export const getDownloadUrl = (id) => `${API_BASE}/files/${id}/download`;
 
 export default api;

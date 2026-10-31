@@ -1,4 +1,5 @@
 import File from '../models/File.js';
+import Counter from '../models/Counter.js';
 
 // ── Text/code categories whose content can be fetched for preview ────────────
 const TEXT_EXTENSIONS = new Set([
@@ -197,7 +198,7 @@ export async function getPreviewData(req, res, next) {
  */
 export async function getStats(req, res, next) {
   try {
-    const [totalResult, categoryResult] = await Promise.all([
+    const [totalResult, categoryResult, totalVisits] = await Promise.all([
       File.aggregate([
         {
           $group: {
@@ -216,6 +217,7 @@ export async function getStats(req, res, next) {
           },
         },
       ]),
+      Counter.getValue('total_visits'),
     ]);
 
     const totals = totalResult[0] || { totalFiles: 0, totalSize: 0, totalDownloads: 0 };
@@ -230,6 +232,7 @@ export async function getStats(req, res, next) {
         totalFiles: totals.totalFiles,
         totalSize: totals.totalSize,
         totalDownloads: totals.totalDownloads,
+        totalVisits: typeof totalVisits === 'number' ? totalVisits : 0,
         categoryCounts,
       },
     });

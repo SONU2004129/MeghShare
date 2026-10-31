@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Files, Download, HardDrive, TrendingUp } from 'lucide-react';
+import { Files, Download, HardDrive, TrendingUp, Eye } from 'lucide-react';
 import DropZone from '../components/upload/DropZone';
 import UploadProgress from '../components/upload/UploadProgress';
 import UploadSuccess from '../components/upload/UploadSuccess';
@@ -9,6 +9,7 @@ import FilterBar from '../components/files/FilterBar';
 import SortDropdown from '../components/files/SortDropdown';
 import FileGrid from '../components/files/FileGrid';
 import PreviewModal from '../components/preview/PreviewModal';
+import VisitorCounter from '../components/common/VisitorCounter';
 import { useUpload } from '../hooks/useUpload';
 import { useFiles } from '../hooks/useFiles';
 import { useDebounce } from '../hooks/useDebounce';
@@ -92,9 +93,10 @@ export default function HomePage() {
                 Upload. Organize. Share.
               </span>
             </h1>
-            <p className="text-lg sm:text-xl text-surface-600 dark:text-surface-400 max-w-2xl mx-auto">
+            <p className="text-lg sm:text-xl text-surface-600 dark:text-surface-400 max-w-2xl mx-auto mb-4">
               Share your files with anyone, no account required. Fast, secure, and beautiful.
             </p>
+            <VisitorCounter />
           </div>
 
           {/* Upload Area - conditional rendering based on status */}
@@ -119,12 +121,13 @@ export default function HomePage() {
       <section id="browse" className="max-w-7xl mx-auto px-4 sm:px-6 py-12">
         {/* Stats Bar */}
         {stats && (
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8 animate-slide-up">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 mb-8 animate-slide-up">
             {[
               { icon: Files, label: 'Total Files', value: stats.totalFiles || 0, color: 'text-primary-500' },
               { icon: Download, label: 'Downloads', value: stats.totalDownloads || 0, color: 'text-emerald-500' },
               { icon: HardDrive, label: 'Storage Used', value: formatFileSize(stats.totalSize || 0), color: 'text-violet-500' },
               { icon: TrendingUp, label: 'Categories', value: Object.keys(stats.categoryCounts || {}).length, color: 'text-amber-500' },
+              { icon: Eye, label: 'Total Visits', value: (stats.totalVisits || 0).toLocaleString(), color: 'text-sky-500' },
             ].map(({ icon: Icon, label, value, color }) => (
               <div
                 key={label}

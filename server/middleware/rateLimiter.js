@@ -29,3 +29,18 @@ export const apiLimiter = rateLimit({
     error: 'Too many requests. Please slow down and try again shortly.',
   },
 });
+
+/**
+ * Visit endpoint rate limiter.
+ * Limits visit record requests to 30 per 5 minutes per IP to mitigate abuse.
+ */
+export const visitLimiter = rateLimit({
+  windowMs: 5 * 60 * 1000, // 5 minutes
+  max: 30,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  message: {
+    success: false,
+    error: 'Too many visit recordings from this IP. Please try again shortly.',
+  },
+});

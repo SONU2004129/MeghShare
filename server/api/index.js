@@ -16,6 +16,7 @@ import helmet from 'helmet';
 import connectDB from '../config/db.js';
 import uploadRoutes from '../routes/uploadRoutes.js';
 import fileRoutes from '../routes/fileRoutes.js';
+import visitRoutes from '../routes/visitRoutes.js';
 import { apiLimiter } from '../middleware/rateLimiter.js';
 import { errorHandler } from '../middleware/errorHandler.js';
 
@@ -46,6 +47,7 @@ app.get('/api/health', (_req, res) => {
 app.use('/api', apiLimiter);
 app.use('/api', uploadRoutes);
 app.use('/api', fileRoutes);
+app.use('/api', visitRoutes);
 
 // ── Global error handler (must be registered AFTER routes) ───────────────────
 app.use(errorHandler);
