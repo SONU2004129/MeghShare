@@ -1,3 +1,4 @@
+import admin from '../routes/admin.js';
 import dotenv from 'dotenv';
 import { fileURLToPath } from 'url';
 import { dirname, resolve } from 'path';
@@ -29,6 +30,7 @@ app.set('trust proxy', 1);
 
 // ── Global middleware ────────────────────────────────────────────────────────
 app.use(helmet());
+app.use('/api/admin', admin);
 app.use(
   cors({
     origin: process.env.CLIENT_URL || '*',
@@ -53,9 +55,7 @@ app.use('/api', visitRoutes);
 app.use(errorHandler);
 
 // ── Connect to MongoDB ───────────────────────────────────────────────────────
-connectDB().catch((err) => {
-  console.error('❌ Failed to connect to MongoDB:', err.message);
-});
+connectDB().catch(() => console.error('MongoDB connection failed'));
 
 // ── Local development server ─────────────────────────────────────────────────
 const PORT = process.env.PORT || 5000;

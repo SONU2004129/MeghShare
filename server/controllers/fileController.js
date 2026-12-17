@@ -33,7 +33,8 @@ export async function getFiles(req, res, next) {
     const skip = (pageNum - 1) * limitNum;
 
     // ── Build filter ───────────────────────────────────────────────────
-    const filter = {};
+    if ([search, category, sort].some(v => v !== undefined && typeof v !== 'string')) return res.sendStatus(400);
+    const filter = { pending: { $ne: true } };
 
     if (search) {
       // Escape regex special chars so user input is safe
@@ -89,7 +90,7 @@ export async function getFiles(req, res, next) {
  */
 export async function getFileById(req, res, next) {
   try {
-    const file = await File.findById(req.params.id).lean();
+    const file = await File.findOne({ _id: req.params.id, pending: { $ne: true } }).lean();
 
     if (!file) {
       return res.status(404).json({
@@ -138,7 +139,7 @@ export async function downloadFile(req, res, next) {
  */
 export async function getPreviewData(req, res, next) {
   try {
-    const file = await File.findById(req.params.id).lean();
+    const file = await File.findOne({ _id: req.params.id, pending: { $ne: true } }).lean();
 
     if (!file) {
       return res.status(404).json({
@@ -200,6 +201,7 @@ export async function getStats(req, res, next) {
   try {
     const [totalResult, categoryResult, totalVisits] = await Promise.all([
       File.aggregate([
+        { $match: { pending: { $ne: true } } },
         {
           $group: {
             _id: null,
@@ -210,6 +212,7 @@ export async function getStats(req, res, next) {
         },
       ]),
       File.aggregate([
+        { $match: { pending: { $ne: true } } },
         {
           $group: {
             _id: '$category',

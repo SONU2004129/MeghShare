@@ -38,39 +38,27 @@ export async function uploadFile(req, res, next) {
     const sha256Hash = generateHash(buffer);
 
     // ── 2. Check for existing file with same content ─────────────────────
-    let storageURL;
-    const existingFile = await File.findOne({ sha256Hash }).lean();
-
-    if (existingFile) {
-      // Reuse the existing blob URL — no need to upload again
-      storageURL = existingFile.storageURL;
-    } else {
-      // ── 3. Upload to Vercel Blob ─────────────────────────────────────
-      const storedName = generateStoredFilename(file.originalname);
-      const blob = await put(storedName, buffer, {
-        access: 'public',
-        token: process.env.BLOB_READ_WRITE_TOKEN,
+    const metadata = {
+      originalFilename, storedFilename: generateStoredFilename(file.originalname),
+      extension, mimeType, size, sha256Hash, uploaderName, category,
+    };
+    const source = { sha256Hash, pending: { $ne: true } };
+    let newFile;
+    if (await File.exists(source)) {
+      newFile = await File.db.transaction(async session => {
+        const existing = await File.findOneAndUpdate(source,
+          { $inc: { referenceVersion: 1 } }, { session });
+        if (!existing) return null;
+        return new File({ ...metadata, storageURL: existing.storageURL }).save({ session });
       });
-      storageURL = blob.url;
+    }
+    if (!newFile) {
+      const blob = await put(generateStoredFilename(file.originalname), buffer, {
+        access: 'public', token: process.env.BLOB_READ_WRITE_TOKEN,
+      });
+      newFile = await File.create({ ...metadata, storageURL: blob.url });
     }
 
-    // ── 4. Generate a unique stored filename for this DB record ──────────
-    const storedFilename = generateStoredFilename(file.originalname);
-
-    // ── 5. Save to MongoDB ───────────────────────────────────────────────
-    const newFile = await File.create({
-      originalFilename,
-      storedFilename,
-      extension,
-      mimeType,
-      size,
-      sha256Hash,
-      uploaderName,
-      storageURL,
-      category,
-    });
-
-    // ── 6. Respond ───────────────────────────────────────────────────────
     return res.status(201).json({
       success: true,
       file: {

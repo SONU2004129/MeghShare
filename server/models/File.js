@@ -2,6 +2,8 @@ import mongoose from 'mongoose';
 
 const fileSchema = new mongoose.Schema(
   {
+    pending: Boolean,
+    referenceVersion: { type: Number, select: false },
     originalFilename: {
       type: String,
       required: [true, 'Original filename is required'],
@@ -74,6 +76,7 @@ const fileSchema = new mongoose.Schema(
 fileSchema.index({ originalFilename: 'text' });
 
 // Compound / single-field indexes for common query patterns
+fileSchema.index({ storageURL: 1 });
 fileSchema.index({ category: 1 });
 fileSchema.index({ uploadDate: -1 });
 
@@ -85,8 +88,8 @@ fileSchema.index({ uploadDate: -1 });
  * @returns {Promise<mongoose.Document|null>} The updated document.
  */
 fileSchema.statics.incrementDownload = async function (fileId) {
-  return this.findByIdAndUpdate(
-    fileId,
+  return this.findOneAndUpdate(
+    { _id: fileId, pending: { $ne: true } },
     { $inc: { downloadCount: 1 } },
     { new: true }
   );

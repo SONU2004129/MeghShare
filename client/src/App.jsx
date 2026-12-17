@@ -1,5 +1,6 @@
+import Admin from './pages/Admin';
 import React from 'react';
-import { Routes, Route } from 'react-router-dom';
+import { Routes, Route, Outlet } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import { Analytics } from '@vercel/analytics/react';
 import Layout from './components/layout/Layout';
@@ -32,12 +33,14 @@ export default function App() {
           },
         }}
       />
-      <Layout>
-        <Routes>
+      <Routes>
+        <Route path="/admin" element={<Admin />} />
+        <Route path="/admin/dashboard" element={<Admin dashboard />} />
+        <Route element={<Layout><Outlet /></Layout>}>
           <Route path="/" element={<HomePage />} />
           <Route path="/preview/:id" element={<PreviewPage />} />
-        </Routes>
-      </Layout>
+        </Route>
+      </Routes>
       <Analytics />
     </>
   );

@@ -9,9 +9,6 @@ import multer from 'multer';
  */
 // eslint-disable-next-line no-unused-vars
 export function errorHandler(err, req, res, _next) {
-  // Log full error for debugging in Vercel Logs
-  console.error('🔴 Error:', err);
-
   // ── Multer errors (file too large, unexpected field, etc.) ──────────────
   if (err instanceof multer.MulterError) {
     const multerMessages = {
